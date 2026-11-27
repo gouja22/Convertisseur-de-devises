@@ -1,0 +1,174 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Écran unique : zone d'affichage turquoise (45 %) + clavier numérique en bas. -->
+<androidx.constraintlayout.widget.ConstraintLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@color/fond_clavier">
+
+    <androidx.constraintlayout.widget.Guideline
+        android:id="@+id/guidelineZoneHaut"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:orientation="horizontal"
+        app:layout_constraintGuide_percent="0.45" />
+
+    <View
+        android:id="@+id/fondZoneHaut"
+        android:layout_width="0dp"
+        android:layout_height="0dp"
+        android:background="@color/turquoise"
+        app:layout_constraintBottom_toTopOf="@id/guidelineZoneHaut"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toTopOf="parent" />
+
+    <TextView
+        android:id="@+id/tvTitre"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="16dp"
+        android:text="@string/titre"
+        android:textColor="@color/blanc"
+        android:textSize="20sp"
+        android:textStyle="bold"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toTopOf="parent" />
+
+    <Spinner
+        android:id="@+id/spDeviseSource"
+        android:layout_width="110dp"
+        android:layout_height="wrap_content"
+        android:layout_marginStart="24dp"
+        android:layout_marginTop="20dp"
+        android:background="@drawable/spinner_background"
+        android:paddingStart="10dp"
+        android:paddingEnd="10dp"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toBottomOf="@id/tvTitre" />
+
+    <TextView
+        android:id="@+id/tvMontant"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginEnd="24dp"
+        android:text="@string/zero"
+        android:textColor="@color/blanc"
+        android:textSize="48sp"
+        android:drawableBottom="@drawable/underline"
+        android:drawablePadding="2dp"
+        app:layout_constraintBottom_toBottomOf="@id/spDeviseSource"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintTop_toTopOf="@id/spDeviseSource" />
+
+    <ImageButton
+        android:id="@+id/btnInverser"
+        android:layout_width="40dp"
+        android:layout_height="40dp"
+        android:layout_marginTop="4dp"
+        android:layout_marginBottom="4dp"
+        android:background="?android:attr/selectableItemBackgroundBorderless"
+        android:contentDescription="@string/description_inverser"
+        android:src="@drawable/ic_swap"
+        app:layout_constraintBottom_toTopOf="@id/spDeviseCible"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toBottomOf="@id/spDeviseSource" />
+
+    <Spinner
+        android:id="@+id/spDeviseCible"
+        android:layout_width="110dp"
+        android:layout_height="wrap_content"
+        android:layout_marginStart="24dp"
+        android:background="@drawable/spinner_background"
+        android:paddingStart="10dp"
+        android:paddingEnd="10dp"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toBottomOf="@id/btnInverser" />
+
+    <TextView
+        android:id="@+id/tvResultat"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginEnd="24dp"
+        android:hint="@string/resultat_hint"
+        android:text="@string/vide"
+        android:textColor="@color/blanc"
+        android:textColorHint="@color/blanc_translucide"
+        android:textSize="48sp"
+        android:drawableBottom="@drawable/underline"
+        android:drawablePadding="2dp"
+        app:layout_constraintBottom_toBottomOf="@id/spDeviseCible"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintTop_toTopOf="@id/spDeviseCible" />
+
+    <Button
+        android:id="@+id/btnConvertir"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="12dp"
+        android:layout_marginBottom="12dp"
+        android:background="@drawable/button_background"
+        android:minWidth="140dp"
+        android:text="@string/convertir"
+        android:textAllCaps="false"
+        android:textColor="@color/blanc"
+        app:layout_constraintBottom_toTopOf="@id/guidelineZoneHaut"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toBottomOf="@id/spDeviseCible" />
+
+    <!-- Clavier numérique : 4 lignes x 3 colonnes. -->
+    <TableLayout
+        android:id="@+id/clavier"
+        android:layout_width="0dp"
+        android:layout_height="0dp"
+        android:stretchColumns="*"
+        app:layout_constraintBottom_toBottomOf="parent"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toBottomOf="@id/guidelineZoneHaut">
+
+        <TableRow
+            android:layout_width="match_parent"
+            android:layout_height="0dp"
+            android:layout_weight="1">
+
+            <Button android:id="@+id/btn7" style="@style/ToucheClavier" android:text="@string/touche_7" />
+            <Button android:id="@+id/btn8" style="@style/ToucheClavier" android:text="@string/touche_8" />
+            <Button android:id="@+id/btn9" style="@style/ToucheClavier" android:text="@string/touche_9" />
+        </TableRow>
+
+        <TableRow
+            android:layout_width="match_parent"
+            android:layout_height="0dp"
+            android:layout_weight="1">
+
+            <Button android:id="@+id/btn4" style="@style/ToucheClavier" android:text="@string/touche_4" />
+            <Button android:id="@+id/btn5" style="@style/ToucheClavier" android:text="@string/touche_5" />
+            <Button android:id="@+id/btn6" style="@style/ToucheClavier" android:text="@string/touche_6" />
+        </TableRow>
+
+        <TableRow
+            android:layout_width="match_parent"
+            android:layout_height="0dp"
+            android:layout_weight="1">
+
+            <Button android:id="@+id/btn1" style="@style/ToucheClavier" android:text="@string/touche_1" />
+            <Button android:id="@+id/btn2" style="@style/ToucheClavier" android:text="@string/touche_2" />
+            <Button android:id="@+id/btn3" style="@style/ToucheClavier" android:text="@string/touche_3" />
+        </TableRow>
+
+        <TableRow
+            android:layout_width="match_parent"
+            android:layout_height="0dp"
+            android:layout_weight="1">
+
+            <Button android:id="@+id/btnC" style="@style/ToucheEffacer" android:text="@string/touche_effacer" />
+            <Button android:id="@+id/btn0" style="@style/ToucheClavier" android:text="@string/touche_0" />
+            <Button android:id="@+id/btnPoint" style="@style/ToucheClavier" android:text="@string/touche_point" />
+        </TableRow>
+    </TableLayout>
+
+</androidx.constraintlayout.widget.ConstraintLayout>
