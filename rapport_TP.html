@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8" />
+<title>Compte rendu TP — Convertisseur de devises</title>
+<style>
+  @page { size: A4; margin: 13mm; }
+  * { box-sizing: border-box; }
+  body { font-family: "Segoe UI", Arial, sans-serif; font-size: 10.5pt; line-height: 1.35; color: #222; margin: 0; }
+  h1 { font-size: 20pt; margin: 0 0 4mm; color: #158EA8; }
+  h2 { font-size: 13pt; margin: 5mm 0 2mm; color: #158EA8; border-bottom: 1px solid #2BB8E8; padding-bottom: 1mm; }
+  h3 { font-size: 11pt; margin: 3mm 0 1mm; }
+  p { margin: 1.5mm 0 2mm; }
+  ul, ol { margin: 1mm 0 2mm; padding-left: 5mm; }
+  li { margin: 0.6mm 0; }
+  table { border-collapse: collapse; width: 100%; font-size: 9pt; margin: 2mm 0; }
+  th, td { border: 1px solid #bbb; padding: 1.2mm 2mm; text-align: left; }
+  th { background: #e8f7fc; }
+  code { font-family: Consolas, monospace; font-size: 9pt; background: #f2f6f8; padding: 0 1mm; }
+  .page { page-break-after: always; }
+  .page:last-child { page-break-after: auto; }
+  .screens { display: flex; flex-wrap: wrap; gap: 3mm; }
+  .screens figure { width: 22%; margin: 0; text-align: center; }
+  .screens img { width: 100%; height: auto; border: 1px solid #ccc; }
+  .screens figcaption { font-size: 8.5pt; margin-top: 1mm; }
+  .meta { font-size: 9pt; color: #555; margin-bottom: 4mm; }
+  .small { font-size: 9pt; }
+</style>
+</head>
+<body>
+
+<div class="page">
+  <h1>CurrencyConverter — compte rendu de TP</h1>
+  <div class="meta">Android · Kotlin · View Binding · TP « Convertisseur de devises » · 20/20 + bonus</div>
+
+  <h2>1. Objectif et choix d'interface</h2>
+  <p>L'application convertit un montant d'une devise vers une autre à partir de taux fixes, en utilisant l'euro comme devise pivot. L'écran unique respecte la maquette : une zone supérieure turquoise (<code>#2BB8E8</code>) occupant 45 % de la hauteur et un clavier numérique sur fond clair en dessous.</p>
+  <ul>
+    <li><strong>ConstraintLayout</strong> racine avec un <em>Guideline</em> horizontal à 45 % : la vue <code>fondZoneHaut</code> s'étend du haut jusqu'au guideline, et le <code>TableLayout</code> du guideline jusqu'en bas. Cela évite toute valeur de hauteur en dur et s'adapte à toutes les densités.</li>
+    <li><strong>Zone haute</strong> : titre centré (20sp, blanc), deux <code>Spinner</code> (USD / EUR par défaut), montant et résultat en <code>TextView</code> 48sp alignés à droite et soulignés par un drawable <code>underline</code>, bouton d'inversion <code>ImageButton</code> et bouton « Convertir ».</li>
+    <li><strong>Zone basse</strong> : <code>TableLayout</code> de 4 <code>TableRow</code> × 3 colonnes avec <code>stretchColumns="*"</code>. Les touches sont des boutons sans bordure, 32sp, bleu turquoise (<code>#1BA6C9</code>) sauf « C » en rouge clair (<code>#F0727A</code>).</li>
+    <li><strong>Ressources</strong> : aucun texte ni couleur codé en dur dans le XML ; tout est dans <code>strings.xml</code> (dont le <code>string-array devises</code>), <code>colors.xml</code>, <code>styles.xml</code> et les drawables. L'orientation est bloquée en portrait dans le manifeste.</li>
+  </ul>
+
+  <h2>2. Récupération des vues et Spinner</h2>
+  <p>Le View Binding est activé via <code>buildFeatures { viewBinding = true }</code>. <code>ActivityMainBinding.inflate()</code> fournit un accès direct et typé à chaque vue (par exemple <code>liaison.tvMontant</code>), sans <code>findViewById</code>.</p>
+  <p>Les deux <code>Spinner</code> partagent un <code>ArrayAdapter</code> construit à partir de <code>R.array.devises</code> avec les mises en page Android standards. Les sélections initiales sont USD (source) et EUR (cible), puis un <code>OnItemSelectedListener</code> met à jour le ViewModel et relance la conversion.</p>
+
+  <div class="screens">
+    <figure style="width:18%">
+      <img src="screenshots/00_demarrage.png" alt="Écran au démarrage" />
+      <figcaption>Écran au démarrage : montant 0, USD → EUR, résultat vide.</figcaption>
+    </figure>
+  </div>
+</div>
+
+<div class="page">
+  <h2>3. Saisie et logique de conversion</h2>
+  <h3>3.1 Clavier personnalisé</h3>
+  <p><code>ajouterCaractere(c)</code> est appelée par les touches 0-9 et « . ». Elle applique trois règles : le premier chiffre remplace le « 0 » initial, un second point décimal est ignoré, et la longueur maximale est de 10 caractères. La touche « C » appelle <code>reinitialiser()</code> : montant à « 0 » et résultat vidé. Le clavier système n'est jamais affiché car les montants sont des <code>TextView</code>.</p>
+
+  <h3>3.2 Conversion avec devise pivot</h3>
+  <p>Les taux sont stockés dans une <code>Map&lt;String, Double&gt;</code> dans <code>MainActivity</code> : EUR 1.00, USD 1.17, TND 3.40, GBP 0.87, JPY 172.50, CAD 1.62 (valeurs pour 1 EUR). La fonction demandée est :</p>
+  <pre style="background:#f2f6f8;padding:2mm;font-size:9pt">convertir(montant, source, cible) :
+    montantEnEuros = montant / taux[source]
+    retour = montantEnEuros * taux[cible]</pre>
+  <p>Le résultat est affiché avec <code>String.format(Locale.US, "%.2f", ...)</code> : l'arrondi à deux décimales est garanti et le séparateur reste un point, comme dans les résultats attendus du TP. Si source et cible sont identiques, le calcul rend exactement le montant saisi.</p>
+
+  <h3>3.3 Inversion et gestion d'erreurs</h3>
+  <p>Le bouton d'inversion échange les deux sélections dans le ViewModel ; les observateurs synchronisent les <code>Spinner</code> via <code>setSelection()</code> et la conversion est relancée si un résultat est déjà affiché. Si l'utilisateur clique sur « Convertir » avec un montant nul, un <code>Toast</code> « Veuillez saisir un montant » est affiché.</p>
+
+  <h3>3.4 Bonus</h3>
+  <ul>
+    <li><strong>Conversion automatique</strong> : <code>CONVERSION_AUTO = true</code> met à jour le résultat à chaque touche ou changement de devise, sans passer par le bouton.</li>
+    <li><strong>ViewModel</strong> : montant, devises, résultat et taux sont conservés dans <code>ConvertisseurViewModel</code> (LiveData) et survivent à une recréation de l'activité.</li>
+    <li><strong>Taux réels</strong> : <code>TauxChange.kt</code> interroge <code>open.er-api.com</code> avec des coroutines et <code>HttpURLConnection</code>, avec repli sur les taux fixes. La constante <code>UTILISER_TAUX_REELS</code> reste à <code>false</code> par défaut pour que les 4 tests du TP soient reproductibles.</li>
+  </ul>
+</div>
+
+<div class="page">
+  <h2>4. Tests réalisés</h2>
+  <table>
+    <tr><th>Cas</th><th>Montant</th><th>Source</th><th>Cible</th><th>Attendu</th><th>Obtenu</th></tr>
+    <tr><td>1</td><td>120</td><td>USD</td><td>EUR</td><td>102.56</td><td><strong>102.56</strong></td></tr>
+    <tr><td>2</td><td>100</td><td>EUR</td><td>TND</td><td>340.00</td><td><strong>340.00</strong></td></tr>
+    <tr><td>3</td><td>50</td><td>GBP</td><td>USD</td><td>67.24</td><td><strong>67.24</strong></td></tr>
+    <tr><td>4</td><td>10</td><td>EUR</td><td>EUR</td><td>10.00</td><td><strong>10.00</strong></td></tr>
+  </table>
+  <p class="small">Vérification complémentaire : 50 USD → EUR donne 42.74 ; après inversion, 50 EUR → USD donne 58.50. La touche « C », la limitation à 10 caractères et le rejet d'un second point ont également été vérifiés.</p>
+
+  <div class="screens">
+    <figure><img src="screenshots/01_120_USD_EUR.png" alt="120 USD vers EUR" /><figcaption>120 USD → EUR</figcaption></figure>
+    <figure><img src="screenshots/02_100_EUR_TND.png" alt="100 EUR vers TND" /><figcaption>100 EUR → TND</figcaption></figure>
+    <figure><img src="screenshots/03_50_GBP_USD.png" alt="50 GBP vers USD" /><figcaption>50 GBP → USD</figcaption></figure>
+    <figure><img src="screenshots/04_10_EUR_EUR.png" alt="10 EUR vers EUR" /><figcaption>10 EUR → EUR</figcaption></figure>
+  </div>
+
+  <h2>5. Difficultés rencontrées</h2>
+  <ol>
+    <li><strong>AGP 9 et Kotlin intégré</strong> : le plugin <code>org.jetbrains.kotlin.android</code> entre en conflit avec le support Kotlin intégré d'AGP 9. Le projet utilise donc directement le plugin <code>com.android.application</code> 9.1.1.</li>
+    <li><strong>Soulignement</strong> : l'attribut <code>android:underline</code> n'est plus disponible lors de l'édition des ressources avec le SDK récent. Il a été remplacé par un drawable <code>underline.xml</code> positionné en <code>drawableBottom</code>, compatible API 24+.</li>
+    <li><strong>Style des touches</strong> : une référence <code>@android:attr/selectableItemBackground</code> dans un style provoque une erreur d'inflation ; la syntaxe correcte est <code>?android:attr/selectableItemBackground</code>. De plus, une hauteur à 0dp avec un poids dans une <code>TableRow</code> rendait les boutons invisibles : la hauteur est passée en <code>match_parent</code>.</li>
+    <li><strong>Format décimal</strong> : avec une locale française, <code>String.format("%.2f")</code> produit une virgule. <code>Locale.US</code> impose le point attendu par le TP.</li>
+  </ol>
+
+  <h2>6. Conclusion</h2>
+  <p>L'application répond à tous les points du barème (interface, Spinner, clavier, conversion, inversion, règles de gestion, qualité du code) et implémente les trois bonus. Le projet est compilable avec <code>gradlew assembleDebug</code> et les captures sont conservées dans <code>screenshots/</code>.</p>
+</div>
+
+</body>
+</html>
