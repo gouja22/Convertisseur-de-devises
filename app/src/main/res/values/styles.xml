@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+
+    <style name="Theme.CurrencyConverter" parent="Theme.AppCompat.Light.NoActionBar">
+        <item name="colorPrimary">@color/turquoise</item>
+        <item name="colorPrimaryDark">@color/turquoise_fonce</item>
+        <item name="colorAccent">@color/turquoise_clavier</item>
+        <item name="android:windowBackground">@color/fond_clavier</item>
+    </style>
+
+    <!-- Bouton sans bordure du clavier numérique (équivalent de ?android:attr/borderlessButtonStyle). -->
+    <style name="ToucheClavier" parent="Widget.AppCompat.Button.Borderless">
+        <item name="android:layout_width">0dp</item>
+        <item name="android:layout_height">match_parent</item>
+        <item name="android:layout_weight">1</item>
+        <item name="android:textSize">32sp</item>
+        <item name="android:textColor">@color/turquoise_clavier</item>
+        <item name="android:textAllCaps">false</item>
+        <item name="android:minWidth">0dp</item>
+        <item name="android:minHeight">0dp</item>
+        <item name="android:background">?android:attr/selectableItemBackground</item>
+    </style>
+
+    <style name="ToucheEffacer" parent="ToucheClavier">
+        <item name="android:textColor">@color/rouge_clair</item>
+    </style>
+
+</resources>
